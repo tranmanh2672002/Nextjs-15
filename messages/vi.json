@@ -1,0 +1,26 @@
+{
+	"metadata": {
+		"login": "Đăng nhập",
+		"sign-up": "Đăng ký",
+		"logout": "Đăng xuất",
+		"dashboard": "Bảng điều khiển",
+		"reels": "Reels"
+	},
+	"navigate": {
+		"login": "Đăng nhập",
+		"sign-up": "Đăng ký",
+		"logout": "Đăng xuất",
+		"dashboard": "Bảng điều khiển",
+		"reels": "Reels"
+	},
+	"user": {
+		"reels": {
+			"title": "Reels Vietnamese"
+		}
+	},
+	"header": {
+		"login": "Đăng nhập",
+		"sign-up": "Đăng ký",
+		"guest": "Khách"
+	}
+}

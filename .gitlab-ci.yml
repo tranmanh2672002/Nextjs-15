@@ -1,0 +1,38 @@
+variables:
+  IMAGE_TAG: 'registry.gitlab.com/pionero/dbs/dcm/dcm-fe:${CI_COMMIT_SHA}'
+
+stages:
+  - build
+  - deploy
+
+default:
+  tags:
+    - dcm
+
+build:
+  stage: build
+  before_script:
+    - docker --version
+    - docker login -u $REGISTRY_USERNAME --password $REGISTRY_PASSWORD registry.gitlab.com
+  script:
+    - docker build -t $IMAGE_TAG .
+    - docker push $IMAGE_TAG
+  after_script:
+    - docker system prune -a -f
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy:
+  stage: deploy
+  before_script:
+    - echo "$SSH_KEY" | base64 -d > ec2.pem
+    - chmod 400 ec2.pem
+    - ssh -i ec2.pem -o StrictHostKeyChecking=no $SSH_HOST uptime
+  script:
+    - ssh -i ec2.pem $SSH_HOST "docker login -u $REGISTRY_USERNAME -p $REGISTRY_PASSWORD registry.gitlab.com && docker image pull $IMAGE_TAG"
+    - ssh -i ec2.pem $SSH_HOST "docker rm dcm-frontend -f || true && docker run -d --name dcm-frontend -p 3000:3000 $IMAGE_TAG"
+  after_script:
+    - ssh -i ec2.pem $SSH_HOST "docker system prune -a -f"
+    - rm ec2.pem
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
